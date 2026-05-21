@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Premio Colectivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="login-gate" id="loginGate">
+        <div class="login-card">
+            <h2>Acceso admin</h2>
+            <div class="form-group">
+                <label class="form-label">PIN</label>
+                <input type="password" class="form-input" id="adminPinInput" placeholder="PIN">
+            </div>
+            <button class="submit-btn" type="button" id="adminLoginBtn">Entrar</button>
+            <p class="share-hint" style="margin-top:14px;text-align:center">PIN inicial: <strong>admin123</strong></p>
+            <a href="index.html" class="back-btn" style="margin-top:20px">← Inicio</a>
+        </div>
+    </div>
+
+    <div class="container" id="adminPanel" style="display:none">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>Administración</h1>
+                <span class="server-badge online" id="paypalBadge">PayPal: …</span>
+            </div>
+            <a href="participante.html" class="back-btn">← Participantes</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Premio</div>
+                <div class="stat-value" id="statPrize">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Participantes</div>
+                <div class="stat-value" id="statParticipants">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Por persona</div>
+                <div class="stat-value" id="statPerPerson">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Estado</div>
+                <div class="status-indicator status-inactive" id="statStatus">—</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Evento</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Premio (USD)</label>
+                    <input type="number" class="form-input" id="adminPrize" min="0" step="0.01" placeholder="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duración (min)</label>
+                    <input type="number" class="form-input" id="adminDuration" min="1" placeholder="60">
+                </div>
+            </div>
+            <p class="form-hint">Iniciar evento nuevo limpia participantes en el servidor (todos los dispositivos verán el cambio).</p>
+            <div class="countdown-box" id="countdownBox" style="display:none">
+                <div class="stat-label">Tiempo restante</div>
+                <div class="time-remaining" id="timeRemaining">00:00:00</div>
+            </div>
+            <div class="btn-group">
+                <button class="action-btn btn-primary" type="button" id="startBtn">Iniciar evento nuevo</button>
+                <button class="action-btn btn-danger" type="button" id="endBtn">Finalizar</button>
+                <button class="action-btn btn-warning" type="button" id="processPayoutsBtn">Procesar retiros PayPal</button>
+                <button class="action-btn btn-secondary" type="button" id="resetBtn">Reiniciar todo</button>
+            </div>
+        </div>
+
+        <div class="panel" id="withdrawalsPanel">
+            <div class="panel-header-row">
+                <h2 class="panel-title" style="margin:0">Retiros pendientes</h2>
+                <span class="status-indicator status-inactive" id="pendingCount">0 pendientes</span>
+            </div>
+            <p class="form-hint" id="paypalHint">Configura PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET en el servidor para pagos reales.</p>
+            <div class="withdrawals-list" id="withdrawalsList"></div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Seguridad</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">PIN actual</label>
+                    <input type="password" class="form-input" id="currentPin">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PIN nuevo</label>
+                    <input type="password" class="form-input" id="newPin" minlength="4">
+                </div>
+            </div>
+            <button class="submit-btn" type="button" id="changePinBtn" style="max-width:280px">Cambiar PIN</button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header-row">
+                <h2 class="panel-title" style="margin:0">Participantes (servidor)</h2>
+                <button class="export-btn" type="button" id="exportBtn">CSV</button>
+            </div>
+            <div class="participants-list" id="participantsList"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let adminData = null;
+
+        function showPanel() {
+            document.getElementById('loginGate').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            refresh();
+        }
+
+        function token() { return AdminSession.getToken(); }
+
+        async function refresh() {
+            if (!token()) return;
+            try {
+                adminData = await Api.adminGetEvent(token());
+                updateUI();
+            } catch (e) {
+                if (e.status === 401) {
+                    AdminSession.clear();
+                    location.reload();
+                }
+            }
+        }
+
+        function updateUI() {
+            if (!adminData) return;
+            const d = adminData;
+            document.getElementById('statPrize').textContent = Api.formatMoneyDisplay(d.prize);
+            document.getElementById('statParticipants').textContent = d.participantCount.toLocaleString('es');
+            document.getElementById('statPerPerson').textContent = Api.formatMoneyDisplay(d.sharePerParticipant);
+
+            const pb = document.getElementById('paypalBadge');
+            if (d.paypalConfigured) {
+                pb.textContent = 'PayPal: ' + d.paypalMode;
+                pb.className = 'server-badge online';
+                document.getElementById('paypalHint').textContent =
+                    'PayPal conectado (' + d.paypalMode + '). Usa "Procesar retiros" para enviar pagos.';
+            } else {
+                pb.textContent = 'PayPal: demo';
+                pb.className = 'server-badge offline';
+                document.getElementById('paypalHint').textContent =
+                    'Sin credenciales PayPal. Los retiros se marcan como pagados en modo demo.';
+            }
+
+            const pending = (d.withdrawals || []).filter(function (w) { return w.status === 'pending'; });
+            document.getElementById('pendingCount').textContent = pending.length + ' pendiente(s)';
+            document.getElementById('pendingCount').className = pending.length
+                ? 'status-indicator status-active'
+                : 'status-indicator status-inactive';
+
+            const wList = document.getElementById('withdrawalsList');
+            if (!d.withdrawals || !d.withdrawals.length) {
+                wList.innerHTML = '<div class="empty-state">No hay solicitudes de retiro</div>';
+            } else {
+                wList.innerHTML = d.withdrawals.slice(0, 20).map(function (w) {
+                    return '<div class="withdrawal-item">' +
+                        '<div><strong>' + Api.formatMoneyDisplay(w.amount) + '</strong> → ' + w.paypalEmail +
+                        '<br><small>' + w.userId + ' · ' + w.status + '</small></div></div>';
+                }).join('');
+            }
+
+            const st = document.getElementById('statStatus');
+            if (d.eventActive) {
+                st.className = 'status-indicator status-active';
+                st.textContent = 'Activo';
+                document.getElementById('countdownBox').style.display = 'block';
+            } else {
+                st.className = 'status-indicator status-inactive';
+                st.textContent = 'Inactivo';
+                document.getElementById('countdownBox').style.display = 'none';
+            }
+
+            const list = document.getElementById('participantsList');
+            if (!d.participants.length) {
+                list.innerHTML = '<div class="empty-state">Ningún participante en este evento</div>';
+            } else {
+                list.innerHTML = d.participants.map(function (p) {
+                    return '<div class="participant-item"><div><small>' + p.id + '</small><br>' +
+                        (p.email || 'Sin email') + ' · ' + (p.accountCode || '—') +
+                        (p.withdrawn ? ' · retiro' : '') + '</div>' +
+                        '<div class="participant-share">' + Api.formatMoneyDisplay(p.share) + '</div></div>';
+                }).join('');
+            }
+        }
+
+        function updateCountdown() {
+            if (!adminData?.eventActive || !adminData.endTime) return;
+            const dist = adminData.endTime - Date.now();
+            if (dist <= 0) {
+                document.getElementById('timeRemaining').textContent = '00:00:00';
+                return;
+            }
+            const h = Math.floor(dist / 3600000);
+            const m = Math.floor((dist % 3600000) / 60000);
+            const s = Math.floor((dist % 60000) / 1000);
+            document.getElementById('timeRemaining').textContent =
+                String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        }
+
+        document.getElementById('adminLoginBtn').addEventListener('click', async function () {
+            try {
+                const r = await Api.adminLogin(document.getElementById('adminPinInput').value);
+                AdminSession.setToken(r.token);
+                showPanel();
+            } catch (e) { alert(e.message || 'PIN incorrecto'); }
+        });
+
+        document.getElementById('adminPinInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+        });
+
+        document.getElementById('startBtn').addEventListener('click', async function () {
+            const prize = parseFloat(document.getElementById('adminPrize').value);
+            const duration = parseInt(document.getElementById('adminDuration').value, 10);
+            if (!prize || !duration) { alert('Premio y duración requeridos'); return; }
+
+            if (adminData?.participantCount > 0) {
+                if (!confirm('Hay ' + adminData.participantCount + ' participantes. ¿Iniciar evento nuevo y limpiarlos?')) return;
+            }
+
+            try {
+                const r = await Api.adminStartEvent(token(), prize, duration);
+                alert('Evento iniciado. Participantes: 0');
+                adminData = await Api.adminGetEvent(token());
+                updateUI();
+            } catch (e) { alert(e.message); }
+        });
+
+        document.getElementById('endBtn').addEventListener('click', async function () {
+            if (!confirm('¿Finalizar evento?')) return;
+            try {
+                await Api.adminEndEvent(token());
+                await refresh();
+            } catch (e) { alert(e.message); }
+        });
+
+        document.getElementById('processPayoutsBtn').addEventListener('click', async function () {
+            const pending = (adminData?.withdrawals || []).filter(function (w) { return w.status === 'pending'; });
+            if (!pending.length) {
+                alert('No hay retiros pendientes. Los usuarios deben solicitar retiro desde su perfil.');
+                return;
+            }
+            const msg = adminData.paypalConfigured
+                ? '¿Enviar ' + pending.length + ' pago(s) por PayPal (' + adminData.paypalMode + ')?'
+                : '¿Marcar ' + pending.length + ' retiro(s) como pagados (modo demo)?';
+            if (!confirm(msg)) return;
+            try {
+                const r = await Api.adminProcessPayouts(token());
+                alert(r.message || ('Procesados: ' + r.processed + (r.batchId ? '\nLote: ' + r.batchId : '')));
+                await refresh();
+            } catch (e) { alert(e.message); }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', async function () {
+            if (!confirm('¿Borrar todo en el servidor?')) return;
+            try {
+                await Api.adminReset(token());
+                location.reload();
+            } catch (e) { alert(e.message); }
+        });
+
+        document.getElementById('changePinBtn').addEventListener('click', async function () {
+            try {
+                await Api.adminChangePin(token(),
+                    document.getElementById('currentPin').value,
+                    document.getElementById('newPin').value);
+                alert('PIN actualizado en el servidor');
+            } catch (e) { alert(e.message); }
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', function () {
+            if (!adminData?.participants.length) return;
+            let csv = 'ID,Email,PayPal,Codigo,Premio,Retiro\n';
+            adminData.participants.forEach(function (p) {
+                csv += '"' + p.id + '","' + (p.email||'') + '","' + (p.paypal||'') + '","' +
+                    (p.accountCode||'') + '",' + p.share + ',' + (p.withdrawn?'Si':'No') + '\n';
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = 'participantes.csv';
+            a.click();
+        });
+
+        if (AdminSession.getToken()) showPanel();
+        setInterval(function () {
+            refresh();
+            updateCountdown();
+        }, 2000);
+    </script>
+</body>
+</html>

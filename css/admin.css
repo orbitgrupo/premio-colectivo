@@ -1,0 +1,159 @@
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+.admin-header {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border: 2px solid rgba(0, 78, 137, 0.3);
+}
+
+.header-left h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--secondary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    padding: 24px;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.05);
+}
+
+.stat-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; }
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--primary);
+}
+
+.panel {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 24px;
+    border: 2px solid rgba(0, 78, 137, 0.2);
+}
+
+.panel-title { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: var(--secondary); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.form-hint { font-size: 13px; color: var(--text-secondary); margin-top: 8px; }
+
+.btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+
+.action-btn {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-primary { background: linear-gradient(135deg, var(--success), #04B386); }
+.btn-danger { background: linear-gradient(135deg, var(--danger), #D63759); }
+.btn-warning { background: linear-gradient(135deg, var(--accent), #F4C430); color: #0A0E27; }
+.btn-secondary { background: linear-gradient(135deg, var(--secondary), #003366); }
+
+.participants-list { max-height: 360px; overflow-y: auto; }
+
+.participant-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.participant-share { font-family: 'JetBrains Mono', monospace; color: var(--success); font-weight: 700; }
+
+.empty-state { text-align: center; padding: 40px; color: var(--text-secondary); }
+
+.countdown-box {
+    margin-top: 16px;
+    padding: 14px;
+    background: rgba(255,107,53,0.1);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.time-remaining { font-size: 26px; font-family: 'JetBrains Mono', monospace; color: var(--primary); }
+
+.status-indicator { display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.status-active { background: rgba(6,214,160,0.2); color: var(--success); }
+.status-inactive { background: rgba(239,71,111,0.2); color: var(--danger); }
+
+.login-gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-card {
+    background: var(--bg-card);
+    padding: 40px;
+    border-radius: 24px;
+    max-width: 400px;
+    width: 100%;
+    border: 2px solid rgba(0, 78, 137, 0.3);
+}
+
+.login-card h2 { text-align: center; margin-bottom: 24px; }
+
+.export-btn {
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.withdrawals-list { max-height: 280px; overflow-y: auto; margin-top: 12px; }
+
+.withdrawal-item {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: rgba(255, 210, 63, 0.08);
+    border: 1px solid rgba(255, 210, 63, 0.25);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.server-badge.offline { color: var(--accent); }
+
+@media (max-width: 768px) {
+    .stats-grid, .form-row, .btn-group { grid-template-columns: 1fr; }
+}

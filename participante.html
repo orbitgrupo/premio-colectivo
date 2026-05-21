@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premio Colectivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/participante.css">
+</head>
+<body>
+    <span class="server-badge" id="serverBadge">Conectando…</span>
+    <button class="profile-fab" type="button" id="profileFab" aria-label="Perfil">👤</button>
+
+    <main class="main-screen">
+        <div class="prize-center">
+            <p class="prize-label">Premio a repartir</p>
+            <div class="prize-amount" id="totalPrize">$0</div>
+            <p class="prize-sub" id="shareHint">Cargando…</p>
+            <button class="participate-btn" type="button" id="participateBtn" disabled>
+                <span id="btnText">Participar</span>
+            </button>
+            <div id="toastArea"></div>
+        </div>
+    </main>
+
+    <div class="modal" id="termsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Términos y condiciones</h3>
+                <button class="close-btn" type="button" data-close="termsModal">×</button>
+            </div>
+            <div class="terms-box">
+                <p>Al participar aceptas el reparto equitativo del premio entre todos los participantes conectados al servidor.</p>
+                <p style="margin-top:10px">Ejemplo: $100 ÷ 10.000 = $0.01 por persona.</p>
+                <p style="margin-top:10px">Se crea una cuenta automática. El email es opcional (perfil).</p>
+            </div>
+            <label class="terms-check">
+                <input type="checkbox" id="termsAccept">
+                <span>Acepto los términos y condiciones</span>
+            </label>
+            <button class="submit-btn" type="button" id="confirmParticipateBtn" disabled>Confirmar y participar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="profileModal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3 class="modal-title">Mi perfil</h3>
+                <button class="close-btn" type="button" data-close="profileModal">×</button>
+            </div>
+            <section class="profile-section">
+                <div class="profile-section-title">Tus ganancias</div>
+                <div class="balance-amount" id="userBalance">$0</div>
+                <p class="share-hint" id="balanceHint"></p>
+                <button class="withdraw-btn" type="button" id="withdrawBtn" disabled>Retirar por PayPal</button>
+                <p class="min-withdrawal-note">Retiro mínimo: $5.00</p>
+            </section>
+            <section class="profile-section">
+                <div class="profile-section-title">Tu cuenta</div>
+                <div class="form-group">
+                    <label class="form-label">ID de usuario</label>
+                    <input class="form-input" id="userIdDisplay" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código de cuenta</label>
+                    <div class="code-box">
+                        <input class="form-input" id="accountCodeDisplay" readonly placeholder="Participa para generar código">
+                        <button class="copy-btn" type="button" id="copyCodeBtn">Copiar</button>
+                    </div>
+                </div>
+            </section>
+            <section class="profile-section">
+                <div class="profile-section-title">Opcional — otro dispositivo</div>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label class="form-label">Correo</label>
+                        <input type="email" class="form-input" id="emailInput" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">PayPal</label>
+                        <input type="email" class="form-input" id="paypalInput" placeholder="paypal@email.com">
+                    </div>
+                    <button class="submit-btn" type="submit">Guardar</button>
+                </form>
+                <p class="divider-label">— vincular dispositivo —</p>
+                <div class="form-group">
+                    <label class="form-label">Código de cuenta</label>
+                    <input class="form-input" id="linkCodeInput" placeholder="PC-XXXXXXXX">
+                </div>
+                <button class="submit-btn btn-muted" type="button" id="linkDeviceBtn">Vincular</button>
+            </section>
+        </div>
+    </div>
+
+    <div class="modal" id="paypalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Retirar</h3>
+                <button class="close-btn" type="button" data-close="paypalModal">×</button>
+            </div>
+            <div style="text-align:center;margin-bottom:16px">
+                <div class="form-label">Monto</div>
+                <div class="balance-amount" id="withdrawAmount">$0</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email PayPal</label>
+                <input type="email" class="form-input" id="paypalEmail" required>
+            </div>
+            <button class="submit-btn" type="button" id="confirmWithdrawBtn">Confirmar</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/user.js"></script>
+    <script>
+        const userId = UserSession.getUserId();
+        let eventData = null;
+        let userData = null;
+
+        const els = {
+            serverBadge: document.getElementById('serverBadge'),
+            totalPrize: document.getElementById('totalPrize'),
+            shareHint: document.getElementById('shareHint'),
+            participateBtn: document.getElementById('participateBtn'),
+            btnText: document.getElementById('btnText'),
+            toastArea: document.getElementById('toastArea'),
+            termsAccept: document.getElementById('termsAccept'),
+            confirmParticipateBtn: document.getElementById('confirmParticipateBtn'),
+            userBalance: document.getElementById('userBalance'),
+            balanceHint: document.getElementById('balanceHint'),
+            withdrawBtn: document.getElementById('withdrawBtn'),
+            userIdDisplay: document.getElementById('userIdDisplay'),
+            accountCodeDisplay: document.getElementById('accountCodeDisplay'),
+            emailInput: document.getElementById('emailInput'),
+            paypalInput: document.getElementById('paypalInput'),
+            linkCodeInput: document.getElementById('linkCodeInput'),
+            withdrawAmount: document.getElementById('withdrawAmount'),
+            paypalEmail: document.getElementById('paypalEmail')
+        };
+
+        function setServerOnline(ok) {
+            els.serverBadge.textContent = ok ? '● Servidor en línea' : '● Sin servidor — ejecuta npm start';
+            els.serverBadge.className = 'server-badge ' + (ok ? 'online' : 'offline');
+        }
+
+        function showToast(msg, isError) {
+            els.toastArea.innerHTML = '<div class="toast' + (isError ? ' error' : '') + '">' + msg + '</div>';
+            setTimeout(function () { els.toastArea.innerHTML = ''; }, 4000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function updateMainUI() {
+            if (!eventData) return;
+            els.totalPrize.textContent = Api.formatMoneyDisplay(eventData.prize);
+            const count = eventData.participantCount;
+            if (count > 0 && eventData.prize > 0) {
+                els.shareHint.innerHTML = 'Entre <strong>' + count.toLocaleString('es') +
+                    '</strong> participantes → <strong>' +
+                    Api.formatMoneyDisplay(eventData.sharePerParticipant) + '</strong> c/u';
+            } else {
+                els.shareHint.textContent = 'Se divide en partes iguales entre todos los participantes';
+            }
+
+            if (eventData.hasParticipated) {
+                els.participateBtn.disabled = true;
+                els.btnText.textContent = 'Ya participaste';
+            } else if (!eventData.eventActive) {
+                els.participateBtn.disabled = true;
+                els.btnText.textContent = 'Evento no activo';
+            } else {
+                els.participateBtn.disabled = false;
+                els.btnText.textContent = 'Participar';
+            }
+        }
+
+        function updateProfileUI() {
+            els.userIdDisplay.value = userId;
+            if (!eventData) return;
+            els.userBalance.textContent = Api.formatMoneyDisplay(eventData.userBalance);
+            els.withdrawBtn.disabled = !eventData.canWithdraw;
+
+            if (userData) {
+                if (userData.accountCode) els.accountCodeDisplay.value = userData.accountCode;
+                if (userData.email) els.emailInput.value = userData.email;
+                if (userData.paypal) els.paypalInput.value = userData.paypal;
+            }
+
+            if (eventData.hasParticipated && eventData.participantCount > 0) {
+                els.balanceHint.textContent = 'Tu parte del premio compartido en el servidor.';
+            } else {
+                els.balanceHint.textContent = 'Participa para obtener tu parte.';
+            }
+        }
+
+        async function refresh() {
+            try {
+                eventData = await Api.getEvent(userId);
+                userData = await Api.getUser(userId);
+                setServerOnline(true);
+                updateMainUI();
+                updateProfileUI();
+            } catch (e) {
+                setServerOnline(false);
+                els.shareHint.textContent = 'Inicia el servidor: npm start';
+                els.participateBtn.disabled = true;
+                els.btnText.textContent = 'Sin conexión';
+            }
+        }
+
+        els.participateBtn.addEventListener('click', function () {
+            if (!eventData?.eventActive) { showToast('No hay evento activo', true); return; }
+            if (eventData.hasParticipated) { showToast('Ya participaste', true); return; }
+            els.termsAccept.checked = false;
+            els.confirmParticipateBtn.disabled = true;
+            openModal('termsModal');
+        });
+
+        els.termsAccept.addEventListener('change', function () {
+            els.confirmParticipateBtn.disabled = !els.termsAccept.checked;
+        });
+
+        els.confirmParticipateBtn.addEventListener('click', async function () {
+            try {
+                const r = await Api.participate(userId);
+                eventData = r;
+                closeModal('termsModal');
+                showToast('¡Participación registrada! Tu parte: ' + Api.formatMoneyDisplay(r.sharePerParticipant));
+                await refresh();
+            } catch (e) {
+                alert(e.message);
+            }
+        });
+
+        document.getElementById('profileFab').addEventListener('click', async function () {
+            await refresh();
+            openModal('profileModal');
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            try {
+                await Api.saveProfile(userId, els.emailInput.value.trim(), els.paypalInput.value.trim());
+                showToast('Datos guardados');
+                await refresh();
+            } catch (err) { alert(err.message); }
+        });
+
+        document.getElementById('linkDeviceBtn').addEventListener('click', async function () {
+            try {
+                const r = await Api.linkAccount(els.linkCodeInput.value);
+                UserSession.setUserId(r.userId);
+                location.reload();
+            } catch (err) { alert(err.message); }
+        });
+
+        document.getElementById('copyCodeBtn').addEventListener('click', function () {
+            const c = els.accountCodeDisplay.value;
+            if (!c) return;
+            navigator.clipboard.writeText(c).then(function () { showToast('Código copiado'); });
+        });
+
+        document.getElementById('withdrawBtn').addEventListener('click', function () {
+            els.withdrawAmount.textContent = Api.formatMoneyDisplay(eventData.userBalance);
+            if (userData?.paypal) els.paypalEmail.value = userData.paypal;
+            openModal('paypalModal');
+        });
+
+        document.getElementById('confirmWithdrawBtn').addEventListener('click', async function () {
+            try {
+                const r = await Api.withdraw(userId, els.paypalEmail.value.trim());
+                alert(r.message || ('Retiro solicitado: ' + Api.formatMoneyDisplay(r.amount)));
+                closeModal('paypalModal');
+                await refresh();
+            } catch (err) { alert(err.message); }
+        });
+
+        document.querySelectorAll('[data-close]').forEach(function (b) {
+            b.addEventListener('click', function () { closeModal(b.getAttribute('data-close')); });
+        });
+        document.querySelectorAll('.modal').forEach(function (m) {
+            m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('active'); });
+        });
+
+        refresh();
+        setInterval(refresh, 3000);
+    </script>
+</body>
+</html>

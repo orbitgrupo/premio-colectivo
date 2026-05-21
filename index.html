@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premio Colectivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        .landing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .landing h1 {
+            font-size: clamp(32px, 8vw, 48px);
+            background: linear-gradient(135deg, #FF6B35, #FFD23F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .landing p { color: var(--text-secondary); max-width: 440px; line-height: 1.6; margin-bottom: 8px; }
+        .landing .steps {
+            background: var(--bg-card);
+            padding: 20px 28px;
+            border-radius: 16px;
+            margin: 24px 0 32px;
+            text-align: left;
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 400px;
+        }
+        .landing .steps code {
+            background: rgba(255,107,53,0.2);
+            padding: 2px 8px;
+            border-radius: 6px;
+            color: var(--primary);
+        }
+        .nav { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
+        .nav a {
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+        .nav-primary { background: linear-gradient(135deg, #FF6B35, #E85A2A); }
+        .nav-secondary { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="landing">
+        <h1>Premio Colectivo</h1>
+        <p>Varios dispositivos comparten el mismo evento mediante el servidor.</p>
+        <div class="steps">
+            <strong>Local:</strong><br>
+            <code>npm install</code> · <code>npm start</code><br>
+            <code>http://localhost:3000</code><br><br>
+            <strong>Internet:</strong> ver <code>DEPLOY.md</code> (Render + PayPal)
+        </div>
+        <nav class="nav">
+            <a class="nav-primary" href="participante.html">Participar</a>
+            <a class="nav-secondary" href="admin.html">Administración</a>
+        </nav>
+    </div>
+</body>
+</html>

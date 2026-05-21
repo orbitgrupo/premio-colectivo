@@ -1,0 +1,24 @@
+# Despliegue en Render.com — https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: premio-colectivo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: ADMIN_PIN
+        generateValue: true
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+    disk:
+      name: premio-data
+      mountPath: /opt/render/project/src/server/data
+      sizeGB: 1
