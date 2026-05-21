@@ -28,9 +28,9 @@ Comparte:
 - Participantes: `https://TU-URL/participante.html`
 - Admin: `https://TU-URL/admin.html`
 
-### Disco persistente
+### Datos en plan free
 
-`render.yaml` monta un disco en `server/data` para que participantes y eventos no se borren al reiniciar.
+Sin disco persistente (no disponible en el blueprint gratuito), los participantes y el evento **se reinician** cuando Render redespliega o reinicia el servicio. Para producción estable conviene un plan de pago con disco o una base de datos externa.
 
 ---
 
